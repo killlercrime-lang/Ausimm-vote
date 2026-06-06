@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AUSIMM Vote Area</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #c9a227;
+    --gold-dark: #a07a1a;
+    --navy: #0f172a;
+    --navy2: #1e293b;
+    --navy3: #334155;
+    --slate: #64748b;
+    --muted: #94a3b8;
+    --light: #f8fafc;
+    --blue: #2563eb;
+    --red: #dc2626;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--navy);
+    color: var(--light);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0a0f1e 0%, #0f172a 50%, #0a0f1e 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 60px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    width: 100%; max-width: 680px;
+    border-bottom: 2px solid var(--gold);
+    padding: 32px 0 20px;
+    text-align: center;
+    margin-bottom: 0;
+  }
+  .brand { font-size: 11px; letter-spacing: 7px; color: var(--gold); font-weight: 700; margin-bottom: 6px; }
+  header h1 { font-family: 'EB Garamond', serif; font-size: 38px; font-weight: 700; letter-spacing: 3px; color: var(--light); }
+  .tagline { font-size: 11px; letter-spacing: 4px; color: var(--slate); margin-top: 4px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--navy2);
+    border: 1px solid var(--navy3);
+    border-radius: 18px;
+    padding: 2rem 2.25rem;
+    width: 100%; max-width: 500px;
+    margin-top: 2rem;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+    animation: fadeUp 0.4s ease forwards;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(14px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .card h2 { font-size: 16px; color: var(--gold); margin-bottom: 4px; font-weight: 600; }
+  .card .sub { font-size: 13px; color: var(--slate); margin-bottom: 22px; line-height: 1.5; }
+  .card .sub strong { color: var(--muted); }
+
+  label { display: block; font-size: 10px; letter-spacing: 2.5px; color: var(--slate); font-weight: 600; margin-bottom: 6px; }
+
+  input[type="email"],
+  input[type="text"] {
+    width: 100%; padding: 13px 15px;
+    border-radius: 9px; border: 1px solid var(--navy3);
+    background: var(--navy); color: var(--light);
+    font-size: 15px; outline: none; transition: border-color 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  input[type="email"]:focus,
+  input[type="text"]:focus { border-color: var(--gold); }
+  input.otp-input {
+    letter-spacing: 10px; font-size: 26px;
+    text-align: center; font-weight: 700;
+  }
+
+  .btn {
+    display: block; width: 100%; padding: 13px;
+    border-radius: 9px; border: none;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: var(--navy); font-size: 13px; font-weight: 700;
+    letter-spacing: 2px; cursor: pointer;
+    margin-top: 10px; transition: opacity 0.2s, transform 0.1s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-ghost {
+    background: none; border: 1px solid var(--navy3);
+    color: var(--muted); font-size: 12px; cursor: pointer;
+    padding: 8px 14px; border-radius: 7px;
+    font-family: 'DM Sans', sans-serif; transition: border-color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--muted); }
+
+  .error-box {
+    background: #450a0a; border: 1px solid #7f1d1d;
+    border-radius: 8px; color: #fca5a5;
+    padding: 10px 14px; font-size: 13px; margin-bottom: 14px;
+  }
+  .success-box {
+    background: #052e16; border: 1px solid #15803d;
+    border-radius: 8px; color: #86efac;
+    padding: 10px 14px; font-size: 13px; margin-bottom: 14px;
+  }
+
+  /* ── RESULTS BAR ── */
+  .results-section { margin-top: 24px; border-top: 1px solid var(--navy3); padding-top: 20px; }
+  .results-label { font-size: 10px; letter-spacing: 2.5px; color: var(--slate); font-weight: 600; margin-bottom: 12px; }
+  .bar-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--slate); margin-bottom: 6px; }
+  .bar-wrap { display: flex; height: 28px; border-radius: 14px; overflow: hidden; background: #1e293b; }
+  .bar-bamfo { background: linear-gradient(90deg, #1e40af, #2563eb); display: flex; align-items: center; justify-content: center; transition: width 1s cubic-bezier(.4,0,.2,1); }
+  .bar-steven { background: linear-gradient(90deg, #dc2626, #b91c1c); display: flex; align-items: center; justify-content: center; transition: width 1s cubic-bezier(.4,0,.2,1); }
+  .bar-label { color: #fff; font-size: 11px; font-weight: 700; }
+  .total-count { text-align: center; margin-top: 8px; font-size: 12px; color: var(--slate); }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .stat-card { background: var(--navy); border: 1px solid var(--navy3); border-radius: 12px; padding: 14px; text-align: center; }
+  .stat-name { font-size: 10px; letter-spacing: 2px; color: var(--slate); font-weight: 600; margin-bottom: 4px; }
+  .stat-num { font-size: 32px; font-weight: 700; color: var(--light); line-height: 1; }
+  .stat-pct { font-size: 14px; font-weight: 600; margin-top: 2px; }
+
+  /* ── CANDIDATE CARDS ── */
+  .cand-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .cand-card {
+    border: 2px solid var(--navy3); border-radius: 14px;
+    padding: 1.5rem 1rem; text-align: center; cursor: pointer;
+    background: var(--navy); transition: all 0.2s; position: relative;
+    user-select: none;
+  }
+  .cand-card:hover:not(.disabled) { border-color: var(--muted); }
+  .cand-card.selected-bamfo { border-color: var(--blue); background: #0a1a3d; }
+  .cand-card.selected-steven { border-color: var(--red); background: #1a0000; }
+  .cand-card.voted-for { border-color: var(--gold) !important; background: #1a1400 !important; }
+  .cand-card.disabled { cursor: default; opacity: 0.45; }
+  .cand-card.disabled.voted-for { opacity: 1; }
+
+  .cand-emoji { font-size: 42px; margin-bottom: 10px; }
+  .cand-name { font-size: 20px; font-weight: 700; letter-spacing: 2px; color: var(--muted); }
+  .cand-card.selected-bamfo .cand-name, .cand-card.selected-steven .cand-name { color: var(--light); }
+  .cand-card.voted-for .cand-name { color: var(--gold); }
+
+  .select-pill {
+    margin-top: 12px; height: 28px; border-radius: 6px;
+    border: 1px solid var(--navy3); display: flex; align-items: center;
+    justify-content: center; color: var(--slate);
+    font-size: 11px; letter-spacing: 1.5px; font-weight: 600;
+    transition: all 0.2s;
+  }
+  .cand-card.selected-bamfo .select-pill { border-color: var(--blue); color: #60a5fa; }
+  .cand-card.selected-steven .select-pill { border-color: var(--red); color: #f87171; }
+
+  .voted-badge {
+    position: absolute; top: 10px; right: 10px;
+    background: var(--gold); color: var(--navy);
+    font-size: 9px; font-weight: 700; padding: 3px 9px;
+    border-radius: 10px; letter-spacing: 1px;
+  }
+
+  /* ── CONFIRM ── */
+  .confirm-box {
+    background: #1a1000; border: 1px solid var(--gold);
+    border-radius: 12px; padding: 18px; text-align: center; margin-top: 4px;
+  }
+  .confirm-box p { font-size: 14px; color: var(--light); margin-bottom: 14px; line-height: 1.6; }
+  .confirm-box .name { color: var(--gold); font-weight: 700; font-size: 16px; }
+  .confirm-btns { display: flex; gap: 10px; }
+  .btn-confirm {
+    flex: 2; padding: 11px; border-radius: 8px; border: none;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: var(--navy); font-size: 13px; font-weight: 700;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; letter-spacing: 1px;
+  }
+  .btn-cancel {
+    flex: 1; padding: 11px; border-radius: 8px;
+    border: 1px solid var(--navy3); background: none;
+    color: var(--muted); font-size: 13px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ── TOP NAV (vote screen) ── */
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+  .user-info p { font-size: 12px; color: var(--slate); margin-top: 3px; }
+  .user-info p span { color: var(--muted); }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top: 36px; color: var(--navy3); font-size: 10px;
+    letter-spacing: 2.5px; text-align: center; line-height: 1.8;
+  }
+
+  /* ── LOADING ── */
+  .spinner {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid rgba(0,0,0,0.3);
+    border-top-color: var(--navy);
+    border-radius: 50%; animation: spin 0.7s linear infinite;
+    vertical-align: middle; margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .row-links { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+  .link-btn { background: none; border: none; cursor: pointer; font-size: 12px; font-family: 'DM Sans', sans-serif; }
+  .link-back { color: var(--slate); }
+  .link-resend { color: var(--gold); }
+  .link-resend:disabled { color: var(--slate); cursor: default; }
+
+  @media (max-width: 480px) {
+    header h1 { font-size: 28px; }
+    .card { padding: 1.5rem 1.25rem; }
+    .cand-emoji { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">AUSIMM</div>
+  <h1>VOTE AREA</h1>
+  <div class="tagline">OFFICIAL ELECTION PORTAL</div>
+</header>
+
+<!-- ══ SCREEN: LOGIN ══════════════════════════════════════════════ -->
+<div id="screen-login" class="screen active card">
+  <h2>Member Login</h2>
+  <p class="sub">Enter your email to receive a secure one-time login code.</p>
+  <div id="login-error" class="error-box" style="display:none"></div>
+  <label for="email-input">EMAIL ADDRESS</label>
+  <input type="email" id="email-input" placeholder="yourname@example.com" autocomplete="email" />
+  <button class="btn" id="btn-send" onclick="sendOTP()">SEND LOGIN CODE →</button>
+
+  <div class="results-section">
+    <div class="results-label">LIVE PUBLIC RESULTS</div>
+    <div id="public-bar"></div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: OTP ════════════════════════════════════════════════ -->
+<div id="screen-otp" class="screen card">
+  <h2>Enter Your Code</h2>
+  <p class="sub" id="otp-sub">We sent a 6-digit code to your email. It expires in 10 minutes.</p>
+  <div id="otp-error" class="error-box" style="display:none"></div>
+  <label for="otp-input">6-DIGIT CODE</label>
+  <input type="text" class="otp-input" id="otp-input" maxlength="6" inputmode="numeric" placeholder="000000" oninput="this.value=this.value.replace(/\D/g,'')" />
+  <button class="btn" id="btn-verify" onclick="verifyOTP()">VERIFY & ENTER →</button>
+  <div class="row-links">
+    <button class="link-btn link-back" onclick="showScreen('login')">← Back</button>
+    <button class="link-btn link-resend" id="btn-resend" onclick="resendOTP()">Resend code</button>
+  </div>
+</div>
+
+<!-- ══ SCREEN: VOTE ═══════════════════════════════════════════════ -->
+<div id="screen-vote" class="screen card" style="max-width:580px">
+  <div class="top-row">
+    <div class="user-info">
+      <h2 id="vote-heading">Cast Your Vote</h2>
+      <p>Logged in as <span id="user-email-display"></span></p>
+    </div>
+    <button class="btn-ghost" onclick="logout()">LOG OUT</button>
+  </div>
+
+  <div id="voted-notice" class="success-box" style="display:none"></div>
+
+  <div class="cand-grid">
+    <!-- BAMFO -->
+    <div class="cand-card" id="card-bamfo" onclick="selectCandidate('bamfo')">
+      <div class="cand-emoji">🏛️</div>
+      <div class="cand-name">BAMFO</div>
+      <div class="select-pill" id="pill-bamfo">SELECT</div>
+    </div>
+    <!-- STEVEN -->
+    <div class="cand-card" id="card-steven" onclick="selectCandidate('steven')">
+      <div class="cand-emoji">⚖️</div>
+      <div class="cand-name">STEVEN</div>
+      <div class="select-pill" id="pill-steven">SELECT</div>
+    </div>
+  </div>
+
+  <button class="btn" id="btn-submit" onclick="showConfirm()" disabled>SUBMIT VOTE →</button>
+
+  <div class="confirm-box" id="confirm-box" style="display:none">
+    <p>Confirm your vote for<br><span class="name" id="confirm-name"></span>?<br>
+    <span style="font-size:12px;color:var(--slate)">This action cannot be undone.</span></p>
+    <div class="confirm-btns">
+      <button class="btn-cancel" onclick="hideConfirm()">Cancel</button>
+      <button class="btn-confirm" id="btn-confirm" onclick="castVote()">✓ CONFIRM VOTE</button>
+    </div>
+  </div>
+
+  <div class="results-section">
+    <div class="results-label">LIVE RESULTS</div>
+    <div id="vote-bar"></div>
+  </div>
+</div>
+
+<footer>
+  AUSIMM · SECURE VOTING PORTAL · ALL VOTES ARE FINAL<br>
+  EACH MEMBER MAY CAST ONE VOTE ONLY
+</footer>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let currentEmail = "";
+let currentUserId = "";
+let selectedCandidate = null;
+let hasVoted = false;
+let userVote = null;
+let resendTimer = null;
+let resendSeconds = 0;
+
+// ─── SCREEN MANAGEMENT ───────────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  const el = document.getElementById("screen-" + name);
+  el.classList.add("active");
+  el.style.animation = "none";
+  void el.offsetWidth;
+  el.style.animation = "fadeUp 0.4s ease forwards";
+}
+
+function setError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = msg ? "block" : "none";
+}
+
+function setLoading(btnId, loading, text, loadingText) {
+  const btn = document.getElementById(btnId);
+  btn.disabled = loading;
+  btn.innerHTML = loading
+    ? `<span class="spinner"></span>${loadingText || "Please wait..."}`
+    : text;
+}
+
+// ─── RESULTS RENDERING ───────────────────────────────────────────────────────
+function renderResults(data, containerId) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  const { votes, total, bamfoPct, stevenPct } = data;
+  c.innerHTML = `
+    <div class="bar-labels">
+      <span>BAMFO — ${votes.bamfo} vote${votes.bamfo !== 1 ? "s" : ""} (${bamfoPct}%)</span>
+      <span>STEVEN — ${votes.steven} vote${votes.steven !== 1 ? "s" : ""} (${stevenPct}%)</span>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-bamfo" style="width:${bamfoPct}%">
+        ${bamfoPct > 12 ? `<span class="bar-label">${bamfoPct}%</span>` : ""}
+      </div>
+      <div class="bar-steven" style="width:${stevenPct}%">
+        ${stevenPct > 12 ? `<span class="bar-label">${stevenPct}%</span>` : ""}
+      </div>
+    </div>
+    <div class="total-count">${total} total vote${total !== 1 ? "s" : ""} cast</div>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-name">BAMFO</div>
+        <div class="stat-num">${votes.bamfo}</div>
+        <div class="stat-pct" style="color:#2563eb">${bamfoPct}%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-name">STEVEN</div>
+        <div class="stat-num">${votes.steven}</div>
+        <div class="stat-pct" style="color:#dc2626">${stevenPct}%</div>
+      </div>
+    </div>
+  `;
+}
+
+async function fetchResults(containerId) {
+  try {
+    const res = await fetch("/api/results");
+    const data = await res.json();
+    renderResults(data, containerId);
+  } catch (e) {}
+}
+
+// ─── SEND OTP ────────────────────────────────────────────────────────────────
+async function sendOTP() {
+  const email = document.getElementById("email-input").value.trim();
+  if (!email || !email.includes("@")) {
+    setError("login-error", "Please enter a valid email address.");
+    return;
+  }
+  setError("login-error", "");
+  setLoading("btn-send", true, "SEND LOGIN CODE →", "SENDING CODE...");
+
+  try {
+    const res = await fetch("/api/send-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setError("login-error", data.error || "Something went wrong.");
+    } else {
+      currentEmail = email;
+      document.getElementById("otp-sub").innerHTML =
+        `We sent a 6-digit code to <strong>${email}</strong>. Check your inbox (and spam folder). It expires in 10 minutes.`;
+      document.getElementById("otp-input").value = "";
+      setError("otp-error", "");
+      showScreen("otp");
+      startResendCountdown();
+    }
+  } catch (e) {
+    setError("login-error", "Network error. Please try again.");
+  }
+  setLoading("btn-send", false, "SEND LOGIN CODE →");
+}
+
+// ─── VERIFY OTP ──────────────────────────────────────────────────────────────
+async function verifyOTP() {
+  const otp = document.getElementById("otp-input").value.trim();
+  if (otp.length !== 6) {
+    setError("otp-error", "Please enter the full 6-digit code.");
+    return;
+  }
+  setError("otp-error", "");
+  setLoading("btn-verify", true, "VERIFY & ENTER →", "VERIFYING...");
+
+  try {
+    const res = await fetch("/api/verify-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: currentEmail, otp })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setError("otp-error", data.error || "Verification failed.");
+    } else {
+      currentUserId = data.userId;
+      hasVoted = data.hasVoted;
+      userVote = data.userVote;
+      enterVoteScreen();
+    }
+  } catch (e) {
+    setError("otp-error", "Network error. Please try again.");
+  }
+  setLoading("btn-verify", false, "VERIFY & ENTER →");
+}
+
+// ─── RESEND ──────────────────────────────────────────────────────────────────
+function startResendCountdown() {
+  resendSeconds = 60;
+  const btn = document.getElementById("btn-resend");
+  btn.disabled = true;
+  if (resendTimer) clearInterval(resendTimer);
+  resendTimer = setInterval(() => {
+    resendSeconds--;
+    if (resendSeconds <= 0) {
+      clearInterval(resendTimer);
+      btn.disabled = false;
+      btn.textContent = "Resend code";
+    } else {
+      btn.textContent = `Resend in ${resendSeconds}s`;
+    }
+  }, 1000);
+}
+
+async function resendOTP() {
+  setLoading("btn-verify", true, "VERIFY & ENTER →", "SENDING...");
+  try {
+    const res = await fetch("/api/send-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: currentEmail })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setError("otp-error", data.error || "Could not resend.");
+    } else {
+      setError("otp-error", "");
+      document.getElementById("otp-input").value = "";
+      startResendCountdown();
+    }
+  } catch (e) {
+    setError("otp-error", "Network error.");
+  }
+  setLoading("btn-verify", false, "VERIFY & ENTER →");
+}
+
+// ─── VOTE SCREEN ─────────────────────────────────────────────────────────────
+function enterVoteScreen() {
+  document.getElementById("user-email-display").textContent = currentEmail;
+
+  const notice = document.getElementById("voted-notice");
+  const btnSubmit = document.getElementById("btn-submit");
+
+  if (hasVoted) {
+    document.getElementById("vote-heading").textContent = "Your Vote is Recorded";
+    notice.textContent = `✅ You voted for ${userVote === "bamfo" ? "BAMFO" : "STEVEN"}. Each member may only vote once.`;
+    notice.style.display = "block";
+    btnSubmit.style.display = "none";
+
+    // Mark the voted card
+    const cardId = "card-" + userVote;
+    document.getElementById(cardId).classList.add("voted-for");
+    document.getElementById(cardId).innerHTML +=
+      `<div class="voted-badge">YOUR VOTE</div>`;
+    document.getElementById("card-" + (userVote === "bamfo" ? "steven" : "bamfo")).classList.add("disabled");
+
+    // Hide pills
+    document.querySelectorAll(".select-pill").forEach(p => p.style.display = "none");
+  } else {
+    document.getElementById("vote-heading").textContent = "Cast Your Vote";
+    notice.style.display = "none";
+    btnSubmit.style.display = "block";
+    btnSubmit.disabled = true;
+    selectedCandidate = null;
+  }
+
+  showScreen("vote");
+  fetchResults("vote-bar");
+  // Auto-refresh results every 15 seconds
+  setInterval(() => fetchResults("vote-bar"), 15000);
+}
+
+// ─── CANDIDATE SELECT ────────────────────────────────────────────────────────
+function selectCandidate(id) {
+  if (hasVoted) return;
+  selectedCandidate = id;
+
+  const cards = ["bamfo", "steven"];
+  cards.forEach(c => {
+    const card = document.getElementById("card-" + c);
+    const pill = document.getElementById("pill-" + c);
+    card.className = "cand-card";
+    pill.textContent = "SELECT";
+    if (c === id) {
+      card.classList.add("selected-" + c);
+      pill.textContent = "✓ SELECTED";
+    }
+  });
+
+  document.getElementById("btn-submit").disabled = false;
+  document.getElementById("confirm-box").style.display = "none";
+}
+
+// ─── CONFIRM + CAST ──────────────────────────────────────────────────────────
+function showConfirm() {
+  if (!selectedCandidate) return;
+  document.getElementById("confirm-name").textContent =
+    selectedCandidate === "bamfo" ? "BAMFO" : "STEVEN";
+  document.getElementById("confirm-box").style.display = "block";
+}
+
+function hideConfirm() {
+  document.getElementById("confirm-box").style.display = "none";
+}
+
+async function castVote() {
+  if (!selectedCandidate || !currentUserId) return;
+  const btn = document.getElementById("btn-confirm");
+  btn.disabled = true;
+  btn.textContent = "Submitting...";
+
+  try {
+    const res = await fetch("/api/vote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: currentUserId, candidate: selectedCandidate })
+    });
+    const data = await res.json();
+
+    if (!res.ok && !data.alreadyVoted) {
+      btn.disabled = false;
+      btn.textContent = "✓ CONFIRM VOTE";
+      alert(data.error || "Failed to cast vote.");
+      return;
+    }
+
+    hasVoted = true;
+    userVote = data.alreadyVoted ? data.userVote : selectedCandidate;
+
+    hideConfirm();
+
+    // Update UI
+    document.getElementById("vote-heading").textContent = "Your Vote is Recorded";
+    const notice = document.getElementById("voted-notice");
+    notice.textContent = `✅ You voted for ${userVote === "bamfo" ? "BAMFO" : "STEVEN"}. Thank you for participating!`;
+    notice.style.display = "block";
+    document.getElementById("btn-submit").style.display = "none";
+
+    // Mark card
+    document.querySelectorAll(".cand-card").forEach(c => {
+      c.classList.remove("selected-bamfo", "selected-steven");
+      c.onclick = null;
+    });
+    const votedCard = document.getElementById("card-" + userVote);
+    votedCard.classList.add("voted-for");
+    if (!votedCard.querySelector(".voted-badge")) {
+      const badge = document.createElement("div");
+      badge.className = "voted-badge";
+      badge.textContent = "YOUR VOTE";
+      votedCard.appendChild(badge);
+    }
+    document.getElementById("card-" + (userVote === "bamfo" ? "steven" : "bamfo")).classList.add("disabled");
+    document.querySelectorAll(".select-pill").forEach(p => p.style.display = "none");
+
+    // Update results
+    if (data.votes) renderResults({
+      votes: data.votes,
+      total: data.votes.bamfo + data.votes.steven,
+      bamfoPct: Math.round(data.votes.bamfo / (data.votes.bamfo + data.votes.steven) * 100) || 50,
+      stevenPct: Math.round(data.votes.steven / (data.votes.bamfo + data.votes.steven) * 100) || 50
+    }, "vote-bar");
+    else fetchResults("vote-bar");
+
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = "✓ CONFIRM VOTE";
+    alert("Network error. Please try again.");
+  }
+}
+
+// ─── LOGOUT ──────────────────────────────────────────────────────────────────
+function logout() {
+  currentEmail = ""; currentUserId = "";
+  hasVoted = false; userVote = null; selectedCandidate = null;
+
+  // Reset vote cards
+  ["bamfo","steven"].forEach(id => {
+    const card = document.getElementById("card-" + id);
+    card.className = "cand-card";
+    card.onclick = () => selectCandidate(id);
+    const badge = card.querySelector(".voted-badge");
+    if (badge) badge.remove();
+  });
+  document.querySelectorAll(".select-pill").forEach(p => {
+    p.style.display = "flex";
+    p.textContent = "SELECT";
+  });
+  document.getElementById("btn-submit").style.display = "block";
+  document.getElementById("btn-submit").disabled = true;
+  document.getElementById("confirm-box").style.display = "none";
+  document.getElementById("voted-notice").style.display = "none";
+  document.getElementById("email-input").value = "";
+
+  showScreen("login");
+  fetchResults("public-bar");
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+fetchResults("public-bar");
+setInterval(() => fetchResults("public-bar"), 15000);
+
+// Allow Enter key on inputs
+document.getElementById("email-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") sendOTP();
+});
+document.getElementById("otp-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") verifyOTP();
+});
+</script>
+</body>
+</html>
